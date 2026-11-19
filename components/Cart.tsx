@@ -341,7 +341,7 @@ export default function Cart({ onClose }: CartProps) {
                       {/* Info costo de envío */}
                       <div className={`rounded-lg px-3 py-2 text-xs font-medium ${deliveryCost === 0 ? "bg-celisan-red/10 text-celisan-red border border-celisan-red/20" : "bg-amber-50 text-amber-700 border border-amber-200"}`}>
                         {deliveryCost === 0
-                          ? "🎉 ¡Envío gratis por compra mayor a $30.000!"
+                          ? `🎉 ¡Envío gratis por compra mayor a $${DELIVERY_GRATIS_DESDE.toLocaleString("es-AR")}!`
                           : `🛵 Costo de envío: $${DELIVERY_COSTO.toLocaleString("es-AR")} — pedidos desde $${DELIVERY_GRATIS_DESDE.toLocaleString("es-AR")} son gratis`}
                       </div>
                     </>

@@ -23,10 +23,10 @@ export function cartItemKey(item: Pick<CartItem, "productId" | "sabor">): string
 }
 
 /** Costo del delivery en pesos */
-export const DELIVERY_COSTO = 2000;
+export const DELIVERY_COSTO = 2500;
 
 /** Monto mínimo para envío gratis */
-export const DELIVERY_GRATIS_DESDE = 30000;
+export const DELIVERY_GRATIS_DESDE = 35000;
 
 /** Dirección del local para retiro en persona */
 export const RETIRO_DIRECCION = "Dean Funes 3019, Bº Cottolengo, San Francisco";
