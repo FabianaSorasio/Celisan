@@ -111,7 +111,7 @@ const SLIDES: Slide[] = [
     imageAlt: "Delivery Celisan — llevamos el sabor a tu puerta",
     overlayClassName: "from-black/80 via-olive/55 to-black/35",
     title: "¡Llevamos el sabor a tu puerta!",
-    subtitle: "Lunes, miércoles y sábados de 11:30 a 13 hs.",
+    subtitle: "Lunes, miércoles, viernes y sábados de 11:30 a 13 hs.",
     subtitleBelow: true,
     cta: "Consultar por WhatsApp",
     action: "catalog",
