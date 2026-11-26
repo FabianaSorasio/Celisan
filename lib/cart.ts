@@ -46,7 +46,6 @@ export const DELIVERY_HORARIOS: { dia: string; horario: string }[] = [
   { dia: "Lunes", horario: "11:30 a 13:00 hs" },
   { dia: "Miércoles", horario: "11:30 a 13:00 hs" },
   { dia: "Viernes", horario: "11:30 a 13:00 hs" },
-  { dia: "Sábado", horario: "11:30 a 13:00 hs" },
 ];
 
 /**

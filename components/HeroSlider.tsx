@@ -49,6 +49,15 @@ interface Slide {
    * costados) — usar con fotos verticales donde no se puede perder nada. Por
    * defecto "cover" (llena todo el banner, recortando lo que no entra). */
   imageFit?: "cover" | "contain";
+  /** Fondo de color sólido/degradé (clases de Tailwind) en vez de foto o video. */
+  solidBg?: string;
+  /** Ícono animado que cruza el banner por abajo, de derecha a izquierda, en loop. */
+  bottomIcon?: "moto" | "carrito";
+  /** Color del botón cuando usa ctaHref (clase de Tailwind). Por defecto bg-olive. */
+  ctaColor?: string;
+  /** Si true, el botón y el subtítulo/legal van uno al lado del otro (no apilados),
+   * para dejar libre toda la franja de abajo para el ícono animado. */
+  sideBySide?: boolean;
 }
 
 const SLIDES: Slide[] = [
@@ -104,20 +113,42 @@ const SLIDES: Slide[] = [
     cta: "Ver Postres",
     action: "postres",
   },
-  // 5 — Delivery
+  // 5 — Retiro en el local
   {
     id: 4,
-    image: "/images/banner/banner-delivery-v2.webp",
-    imageAlt: "Delivery Celisan — llevamos el sabor a tu puerta",
-    overlayClassName: "from-black/80 via-olive/55 to-black/35",
-    title: "¡Llevamos el sabor a tu puerta!",
-    subtitle: "Lunes, miércoles, viernes y sábados de 11:30 a 13 hs.",
+    image: "/images/banner/banner-retiro.jpg",
+    imageAlt: "Retiro de pedidos en el local Celisan",
+    overlayClassName: "from-black/10 via-transparent to-transparent",
+    kicker: "Retiro en el local",
+    title: "Retirá tu pedido",
+    subtitle: "Lunes a viernes de 17:30 a 20:00 hs. Sábados de 10:00 a 12:00 hs.",
     subtitleBelow: true,
+    sideBySide: true,
+    cta: "Consultar por WhatsApp",
+    action: "catalog",
+    ctaHref:
+      "https://wa.me/5493564626508?text=Hola%20Celisan!%20Quería%20consultar%20por%20el%20retiro%20de%20un%20pedido%20en%20el%20local",
+    ctaColor: "bg-celisan-red",
+    legal: "Coordinamos el lugar exacto de retiro por WhatsApp.",
+    bottomIcon: "carrito",
+  },
+  // 6 — Delivery
+  {
+    id: 5,
+    image: "/images/banner/banner-delivery-bg.jpg",
+    imageAlt: "Delivery Celisan — llevamos el sabor a tu puerta",
+    overlayClassName: "from-black/10 via-transparent to-transparent",
+    title: "¡Llevamos el sabor a tu puerta!",
+    subtitle: "Lunes, miércoles y viernes de 11:30 a 13 hs.",
+    subtitleBelow: true,
+    sideBySide: true,
     cta: "Consultar por WhatsApp",
     action: "catalog",
     ctaHref:
       "https://wa.me/5493564626508?text=Hola%20Celisan!%20Quería%20consultar%20los%20días,%20horarios%20y%20costos%20del%20servicio%20de%20delivery",
+    ctaColor: "bg-olive",
     legal: "Envío gratis en compras mayores a $35.000. Costo de envío: $2.500. Válido sólo en la ciudad de San Francisco.",
+    bottomIcon: "moto",
   },
 ];
 
@@ -231,7 +262,21 @@ export default function HeroSlider() {
                   suele venir en formato vertical de celular: recortarlo a pantalla
                   completa lo mostraba demasiado "pegado"/zoomeado. Así se ve entero,
                   centrado sobre el fondo oscuro del banner. */}
-              {slide.video ? (
+              {slide.solidBg ? (
+                <>
+                  {slide.image && (
+                    <Image
+                      src={slide.image}
+                      alt=""
+                      aria-hidden="true"
+                      fill
+                      className="object-cover object-[65%_15%] blur-[2px] scale-150"
+                      sizes="100vw"
+                    />
+                  )}
+                  <div className={`absolute inset-0 ${slide.solidBg}`} />
+                </>
+              ) : slide.video ? (
                 <video
                   ref={(el) => { videoRefs.current[index] = el; }}
                   src={slide.video}
@@ -287,14 +332,29 @@ export default function HeroSlider() {
                 </div>
               )}
 
-              {/* Overlay degradé */}
-              <div
-                className={`absolute inset-0 bg-gradient-to-r ${slide.overlayClassName ?? "from-black/70 via-black/40 to-transparent"}`}
-                aria-hidden
-              />
+              {/* Overlay degradé (no aplica sobre fondos de color sólido) */}
+              {!slide.solidBg && (
+                <div
+                  className={`absolute inset-0 bg-gradient-to-r ${slide.overlayClassName ?? "from-black/70 via-black/40 to-transparent"}`}
+                  aria-hidden
+                />
+              )}
+
+              {/* Ícono animado cruzando el banner de derecha a izquierda, en loop */}
+              {slide.bottomIcon && (
+                <div className="hidden sm:block absolute bottom-9 sm:bottom-12 inset-x-0 h-16 sm:h-24 overflow-hidden" aria-hidden>
+                  <div className="absolute top-0 animate-slide-rtl drop-shadow-md">
+                    <img
+                      src={slide.bottomIcon === "moto" ? "/images/banner/icon-moto.png" : "/images/banner/icon-carrito.png"}
+                      alt=""
+                      className="h-16 w-16 sm:h-24 sm:w-24 object-contain brightness-0 invert"
+                    />
+                  </div>
+                </div>
+              )}
 
               {/* Contenido */}
-              <div className="absolute inset-0 z-10 flex items-center">
+              <div className={`absolute inset-0 z-10 flex ${slide.sideBySide ? "items-start pt-14 sm:pt-20" : "items-center"}`}>
                 <div className={`max-w-7xl mx-auto w-full pl-16 pr-6 sm:pl-20 sm:pr-10 lg:pl-24 lg:pr-14 flex ${slide.textPosition === "right" ? "justify-end" : "justify-start"}`}>
                   <div className="max-w-xl text-white">
                     {slide.kicker && (
@@ -320,34 +380,77 @@ export default function HeroSlider() {
                         {slide.subtitle}
                       </p>
                     )}
-                    {slide.ctaHref ? (
-                      <a
-                        href={slide.ctaHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-6 sm:mt-8 inline-flex items-center justify-center px-6 sm:px-8 py-3 sm:py-3.5 rounded-xl bg-celisan-red text-white font-semibold text-sm sm:text-base shadow-lg hover:opacity-90 active:scale-[0.98] transition-all"
-                      >
-                        {slide.cta}
-                      </a>
+                    {slide.sideBySide ? (
+                      <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
+                        {slide.ctaHref ? (
+                          <a
+                            href={slide.ctaHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={`shrink-0 inline-flex items-center justify-center px-6 sm:px-8 py-3 sm:py-3.5 rounded-xl ${slide.ctaColor ?? "bg-olive"} text-white font-semibold text-sm sm:text-base shadow-lg hover:opacity-90 active:scale-[0.98] transition-all`}
+                          >
+                            {slide.cta}
+                          </a>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => handleCta(slide.action)}
+                            className={`shrink-0 inline-flex items-center justify-center px-6 sm:px-8 py-3 sm:py-3.5 rounded-xl ${slide.ctaColor ?? "bg-celisan-red"} text-white font-semibold text-sm sm:text-base shadow-lg hover:opacity-90 active:scale-[0.98] transition-all`}
+                          >
+                            {slide.cta}
+                          </button>
+                        )}
+                        <div className="min-w-0">
+                          {slide.subtitleBelow && (
+                            <p className="text-sm sm:text-base text-white/90 font-medium leading-snug">
+                              {slide.subtitleBold && (
+                                <strong className="font-bold">{slide.subtitleBold}</strong>
+                              )}
+                              {slide.subtitle}
+                              {slide.musicLive && (
+                                <strong className="font-bold"> ¡Con música en vivo!</strong>
+                              )}
+                            </p>
+                          )}
+                          {slide.legal && (
+                            <p className="mt-1 text-[10px] sm:text-xs text-white/70 leading-snug">
+                              {slide.legal}
+                            </p>
+                          )}
+                        </div>
+                      </div>
                     ) : (
-                      <button
-                        type="button"
-                        onClick={() => handleCta(slide.action)}
-                        className="mt-6 sm:mt-8 inline-flex items-center justify-center px-6 sm:px-8 py-3 sm:py-3.5 rounded-xl bg-celisan-red text-white font-semibold text-sm sm:text-base shadow-lg hover:opacity-90 active:scale-[0.98] transition-all"
-                      >
-                        {slide.cta}
-                      </button>
-                    )}
-                    {slide.subtitleBelow && (
-                      <p className="mt-3 text-sm sm:text-base text-white/90 font-medium leading-snug">
-                        {slide.subtitleBold && (
-                          <strong className="font-bold">{slide.subtitleBold}</strong>
+                      <>
+                        {slide.ctaHref ? (
+                          <a
+                            href={slide.ctaHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={`mt-6 sm:mt-8 inline-flex items-center justify-center px-6 sm:px-8 py-3 sm:py-3.5 rounded-xl ${slide.ctaColor ?? "bg-olive"} text-white font-semibold text-sm sm:text-base shadow-lg hover:opacity-90 active:scale-[0.98] transition-all`}
+                          >
+                            {slide.cta}
+                          </a>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => handleCta(slide.action)}
+                            className="mt-6 sm:mt-8 inline-flex items-center justify-center px-6 sm:px-8 py-3 sm:py-3.5 rounded-xl bg-celisan-red text-white font-semibold text-sm sm:text-base shadow-lg hover:opacity-90 active:scale-[0.98] transition-all"
+                          >
+                            {slide.cta}
+                          </button>
                         )}
-                        {slide.subtitle}
-                        {slide.musicLive && (
-                          <strong className="font-bold"> ¡Con música en vivo!</strong>
+                        {slide.subtitleBelow && (
+                          <p className="mt-3 text-sm sm:text-base text-white/90 font-medium leading-snug">
+                            {slide.subtitleBold && (
+                              <strong className="font-bold">{slide.subtitleBold}</strong>
+                            )}
+                            {slide.subtitle}
+                            {slide.musicLive && (
+                              <strong className="font-bold"> ¡Con música en vivo!</strong>
+                            )}
+                          </p>
                         )}
-                      </p>
+                      </>
                     )}
                     {slide.logo && (
                       <img
@@ -356,7 +459,7 @@ export default function HeroSlider() {
                         className="mt-3 h-20 sm:h-28 lg:h-36 w-auto object-contain drop-shadow-md"
                       />
                     )}
-                    {slide.legal && (
+                    {!slide.sideBySide && slide.legal && (
                       <p className="mt-2 text-[10px] sm:text-xs text-white/60 leading-snug max-w-sm">
                         {slide.legal}
                       </p>
