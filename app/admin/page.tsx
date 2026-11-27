@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import type { Product, ProductCategory } from "@/lib/products";
 import { CATALOG_CATEGORIES } from "@/lib/products";
 import type { Coupon } from "@/lib/coupons";
+import type { CategoryVisibility, VisibilityLens } from "@/lib/category-visibility";
 
 const CATEGORIES = CATALOG_CATEGORIES.filter((c) => c !== "Todas") as ProductCategory[];
 
@@ -36,6 +37,8 @@ type EditForm = {
   category: ProductCategory;
   description: string;
   price: number;
+  priceReventa: number | null;
+  priceBares: number | null;
   stock: number;
   stockDulces: number;
   stockSalados: number;
@@ -56,6 +59,8 @@ const DEFAULT_FORM: EditForm = {
   category: "Waffles Congelados",
   description: "",
   price: 0,
+  priceReventa: null,
+  priceBares: null,
   stock: 0,
   stockDulces: 0,
   stockSalados: 0,
@@ -77,6 +82,8 @@ function productToForm(p: Product): EditForm {
     category: p.category,
     description: p.description,
     price: p.price,
+    priceReventa: p.priceReventa ?? null,
+    priceBares: p.priceBares ?? null,
     stock: p.stock,
     stockDulces: p.stockDulces ?? 0,
     stockSalados: p.stockSalados ?? 0,
@@ -114,6 +121,10 @@ export default function AdminPage() {
   const [coupons, setCoupons] = useState<Coupon[]>([]);
   const [couponsLoading, setCouponsLoading] = useState(false);
   const [savingCoupons, setSavingCoupons] = useState(false);
+  const [showCategoryVisibility, setShowCategoryVisibility] = useState(false);
+  const [categoryVisibility, setCategoryVisibility] = useState<CategoryVisibility | null>(null);
+  const [categoryVisibilityLoading, setCategoryVisibilityLoading] = useState(false);
+  const [savingCategoryVisibility, setSavingCategoryVisibility] = useState(false);
   const [visits, setVisits] = useState<{ total: number; today: number; last7Days: number } | null>(null);
   const [excludingDevice, setExcludingDevice] = useState(false);
   const [showRanking, setShowRanking] = useState(false);
@@ -212,6 +223,8 @@ export default function AdminPage() {
         // Guardar galería si tiene al menos 1 imagen (evita perder fotos subidas)
         images: editProduct.images.length >= 1 ? editProduct.images : undefined,
         video: editProduct.video || undefined,
+        priceReventa: editProduct.priceReventa ?? undefined,
+        priceBares: editProduct.priceBares ?? undefined,
       };
       const url = isNew ? "/api/admin/products" : `/api/admin/products/${editProduct.id}`;
       const method = isNew ? "POST" : "PUT";
@@ -312,6 +325,45 @@ export default function AdminPage() {
   const openCoupons = () => {
     setShowCoupons(true);
     fetchCoupons();
+  };
+
+  // ── Visibilidad de categorías ────────────────────────────────────────────
+
+  const openCategoryVisibility = async () => {
+    setShowCategoryVisibility(true);
+    setCategoryVisibilityLoading(true);
+    try {
+      const res = await fetch("/api/admin/category-visibility");
+      if (!res.ok) throw new Error("Error al cargar");
+      const data = await res.json();
+      setCategoryVisibility(data);
+    } catch {
+      showToast("Error al cargar visibilidad de categorías", false);
+    } finally {
+      setCategoryVisibilityLoading(false);
+    }
+  };
+
+  const handleSaveCategoryVisibility = async () => {
+    if (!categoryVisibility) return;
+    setSavingCategoryVisibility(true);
+    try {
+      const res = await fetch("/api/admin/category-visibility", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(categoryVisibility),
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error ?? "Error al guardar");
+      }
+      showToast("Visibilidad guardada ✓");
+      setShowCategoryVisibility(false);
+    } catch (err) {
+      showToast((err as Error).message, false);
+    } finally {
+      setSavingCategoryVisibility(false);
+    }
   };
 
   const openRanking = async () => {
@@ -619,6 +671,12 @@ export default function AdminPage() {
             🎟️ Cupones
           </button>
           <button
+            onClick={openCategoryVisibility}
+            className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white/10 text-white font-bold text-sm hover:bg-white/20 transition-colors"
+          >
+            👁️ Categorías
+          </button>
+          <button
             onClick={() => { setIsNew(true); setEditProduct({ ...DEFAULT_FORM, id: slugify(`prod-${Date.now()}`) }); }}
             className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white text-celisan-red font-bold text-sm hover:bg-gray-100 transition-colors"
           >
@@ -713,6 +771,18 @@ export default function AdminPage() {
           onChange={setCoupons}
           onSave={handleSaveCoupons}
           onClose={() => setShowCoupons(false)}
+        />
+      )}
+
+      {/* Modal de visibilidad de categorías */}
+      {showCategoryVisibility && (
+        <CategoryVisibilityModal
+          visibility={categoryVisibility}
+          loading={categoryVisibilityLoading}
+          saving={savingCategoryVisibility}
+          onChange={setCategoryVisibility}
+          onSave={handleSaveCategoryVisibility}
+          onClose={() => setShowCategoryVisibility(false)}
         />
       )}
 
@@ -894,6 +964,100 @@ function CouponsModal({
           <button
             onClick={onSave}
             disabled={saving}
+            className="flex-1 py-2.5 rounded-xl bg-celisan-red text-white text-sm font-bold hover:opacity-90 disabled:opacity-50"
+          >
+            {saving ? "Guardando..." : "Guardar cambios"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Modal de visibilidad de categorías ──────────────────────────────────────────
+
+const VISIBILITY_LENSES: { key: VisibilityLens; label: string }[] = [
+  { key: "publico", label: "Público" },
+  { key: "mayorista", label: "Mayorista" },
+  { key: "bares", label: "Bares" },
+];
+
+function CategoryVisibilityModal({
+  visibility,
+  loading,
+  saving,
+  onChange,
+  onSave,
+  onClose,
+}: {
+  visibility: CategoryVisibility | null;
+  loading: boolean;
+  saving: boolean;
+  onChange: (visibility: CategoryVisibility) => void;
+  onSave: () => void;
+  onClose: () => void;
+}) {
+  const toggle = (category: ProductCategory, lens: VisibilityLens) => {
+    if (!visibility) return;
+    onChange({
+      ...visibility,
+      [category]: { ...visibility[category], [lens]: !visibility[category][lens] },
+    });
+  };
+
+  return (
+    <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
+      <div className="absolute inset-0 bg-black/40" onClick={onClose} aria-hidden />
+      <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[85vh] flex flex-col">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+          <h2 className="font-bold text-gray-800 text-lg">👁️ Visibilidad de categorías</h2>
+          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-xl leading-none">✕</button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-5">
+          <p className="text-xs text-gray-500 mb-3">
+            Tildá dónde querés que se vea cada categoría. Destildada no aparece como filtro ni muestra sus productos en esa vista.
+          </p>
+          {loading || !visibility ? (
+            <p className="text-center text-gray-400 py-10">Cargando...</p>
+          ) : (
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-xs font-semibold text-gray-500 border-b border-gray-200">
+                  <th className="py-2 pr-2">Categoría</th>
+                  {VISIBILITY_LENSES.map((l) => (
+                    <th key={l.key} className="py-2 px-2 text-center">{l.label}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {CATEGORIES.map((category) => (
+                  <tr key={category} className="border-b border-gray-100">
+                    <td className="py-2 pr-2 text-gray-700">{category}</td>
+                    {VISIBILITY_LENSES.map((l) => (
+                      <td key={l.key} className="py-2 px-2 text-center">
+                        <input
+                          type="checkbox"
+                          checked={visibility[category]?.[l.key] ?? true}
+                          onChange={() => toggle(category, l.key)}
+                          className="w-4 h-4 accent-celisan-red cursor-pointer"
+                        />
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+
+        <div className="flex gap-3 px-5 py-4 border-t border-gray-100">
+          <button onClick={onClose} className="flex-1 py-2.5 rounded-xl border border-gray-200 text-sm font-medium text-gray-600 hover:bg-gray-50">
+            Cancelar
+          </button>
+          <button
+            onClick={onSave}
+            disabled={saving || loading}
             className="flex-1 py-2.5 rounded-xl bg-celisan-red text-white text-sm font-bold hover:opacity-90 disabled:opacity-50"
           >
             {saving ? "Guardando..." : "Guardar cambios"}
@@ -1226,6 +1390,36 @@ function EditModal({
                   />
                 </div>
               )}
+            </div>
+            <div className="flex gap-3">
+              <div className="flex-1">
+                <label className="block text-xs font-semibold text-gray-600 mb-1.5">
+                  Precio Mayorista ($)
+                </label>
+                <input
+                  type="number"
+                  value={form.priceReventa ?? ""}
+                  onChange={(e) =>
+                    set("priceReventa", e.target.value === "" ? null : Number(e.target.value))
+                  }
+                  placeholder="Sin cargar (no se muestra en /mayorista)"
+                  className="w-full px-3 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-olive/30 focus:border-olive placeholder:text-[11px]"
+                />
+              </div>
+              <div className="flex-1">
+                <label className="block text-xs font-semibold text-gray-600 mb-1.5">
+                  Precio Bares/Comedores ($)
+                </label>
+                <input
+                  type="number"
+                  value={form.priceBares ?? ""}
+                  onChange={(e) =>
+                    set("priceBares", e.target.value === "" ? null : Number(e.target.value))
+                  }
+                  placeholder="Sin cargar (no se muestra en /bares)"
+                  className="w-full px-3 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-celisan-red/30 focus:border-celisan-red placeholder:text-[11px]"
+                />
+              </div>
             </div>
             {isCongeladoConSelector && (
               <div className="flex gap-3">

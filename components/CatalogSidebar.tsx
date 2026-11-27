@@ -1,28 +1,27 @@
 "use client";
 
-import { CATALOG_CATEGORIES, type CatalogCategoryFilter } from "@/lib/products";
-
-// Categorías ocultas temporalmente del menú (siguen existiendo en los datos)
-const HIDDEN_CATEGORIES: CatalogCategoryFilter[] = ["Waffles con Cobertura", "Box Día de la Madre", "Pancakes By Giro"];
-const VISIBLE_CATEGORIES = CATALOG_CATEGORIES.filter(
-  (c) => !HIDDEN_CATEGORIES.includes(c)
-);
+import type { CatalogCategoryFilter, ProductCategory } from "@/lib/products";
 
 interface CatalogSidebarProps {
   selected: CatalogCategoryFilter;
   onSelect: (category: CatalogCategoryFilter) => void;
+  /** Categorías a mostrar como filtro (ya resueltas según visibilidad), en el orden deseado. */
+  categories: ProductCategory[];
 }
 
 export default function CatalogSidebar({
   selected,
   onSelect,
+  categories,
 }: CatalogSidebarProps) {
+  const visibleCategories: CatalogCategoryFilter[] = ["Todas", ...categories];
+
   return (
     <nav
       className="flex flex-wrap justify-center gap-2 sm:gap-2.5"
       aria-label="Filtrar por categoría"
     >
-      {VISIBLE_CATEGORIES.map((category) => {
+      {visibleCategories.map((category) => {
         const active = selected === category;
         return (
           <button

@@ -2,10 +2,13 @@ import Catalog from "@/components/Catalog";
 import Footer from "@/components/Footer";
 import HeroSlider from "@/components/HeroSlider";
 import { fetchProducts } from "@/lib/sheets";
+import { getCategoryVisibility, getVisibleCategories } from "@/lib/category-visibility";
 import { Suspense } from "react";
 
 export default async function Home() {
   const products = await fetchProducts();
+  const visibility = await getCategoryVisibility();
+  const visibleCategories = getVisibleCategories(visibility, "publico");
 
   return (
     <>
@@ -32,7 +35,7 @@ export default async function Home() {
               </p>
             }
           >
-            <Catalog products={products} />
+            <Catalog products={products} visibleCategories={visibleCategories} />
           </Suspense>
         </section>
       </main>

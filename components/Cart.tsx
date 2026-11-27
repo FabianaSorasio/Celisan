@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { useCart } from "@/components/CartProvider";
 import {
   cartItemKey,
@@ -8,6 +9,7 @@ import {
   calcDeliveryCost,
   calcCouponDiscount,
   formatWhatsAppMessage,
+  formatWholesaleWhatsAppMessage,
   itemSubtotal,
   DELIVERY_GRATIS_DESDE,
   DELIVERY_COSTO,
@@ -23,8 +25,15 @@ interface CartProps {
 
 export default function Cart({ onClose }: CartProps) {
   const { items, removeItem, updateQuantity, clearCart } = useCart();
+  const pathname = usePathname();
+  const mode: "retail" | "reventa" | "bares" = pathname?.startsWith("/mayorista")
+    ? "reventa"
+    : pathname?.startsWith("/bares")
+      ? "bares"
+      : "retail";
+  const isWholesale = mode !== "retail";
 
-  // Formulario
+  // Formulario (consumidor final)
   const [nombre, setNombre] = useState("");
   const [telefono, setTelefono] = useState("");
   const [entrega, setEntrega] = useState<"retiro" | "delivery">("retiro");
@@ -35,6 +44,25 @@ export default function Cart({ onClose }: CartProps) {
   const [pago, setPago] = useState<"efectivo" | "transferencia">("transferencia");
   const [errors, setErrors] = useState<string[]>([]);
   const [pedidoEnviado, setPedidoEnviado] = useState(false);
+
+  // Formulario (mayorista / bares)
+  const [negocio, setNegocio] = useState("");
+  const [personaEncargada, setPersonaEncargada] = useState("");
+  const [fechaHorario, setFechaHorario] = useState("");
+
+  // Recordar datos del negocio en este navegador, para no tener que tipearlos cada vez
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("celisan_wholesale_contact");
+      if (!saved) return;
+      const data = JSON.parse(saved);
+      if (data.negocio) setNegocio(data.negocio);
+      if (data.personaEncargada) setPersonaEncargada(data.personaEncargada);
+      if (data.telefono) setTelefono(data.telefono);
+    } catch {
+      // ignorar si no se puede leer (modo incógnito, etc.)
+    }
+  }, []);
 
   // Cupón de descuento
   const [cuponInput, setCuponInput] = useState("");
@@ -94,6 +122,17 @@ export default function Cart({ onClose }: CartProps) {
 
   const validate = () => {
     const errs: string[] = [];
+    if (isWholesale) {
+      if (!negocio.trim()) errs.push("Ingresá el nombre del negocio.");
+      if (!personaEncargada.trim()) errs.push("Ingresá la persona encargada.");
+      if (!telefono.trim()) errs.push("Ingresá el celular de contacto.");
+      if (!fechaHorario.trim()) errs.push("Ingresá la fecha y horario deseado.");
+      if (entrega === "delivery") {
+        if (!calle.trim()) errs.push("Ingresá la calle.");
+        if (!altura.trim()) errs.push("Ingresá la altura.");
+      }
+      return errs;
+    }
     if (!nombre.trim()) errs.push("Ingresá tu nombre y apellido.");
     if (!telefono.trim()) errs.push("Ingresá tu número de teléfono.");
     if (!dia) errs.push(entrega === "retiro" ? "Elegí un día de retiro." : "Elegí un día de entrega.");
@@ -110,24 +149,50 @@ export default function Cart({ onClose }: CartProps) {
     if (errs.length > 0) { setErrors(errs); return; }
     setErrors([]);
     const text = encodeURIComponent(
-      formatWhatsAppMessage({
-        items,
-        subtotal,
-        deliveryCost,
-        total,
-        nombre: nombre.trim(),
-        telefono: telefono.trim(),
-        entrega,
-        calle: calle.trim(),
-        altura: altura.trim(),
-        detalle: detalle.trim(),
-        pago,
-        dia,
-        horario: horarioSeleccionado,
-        cuponCodigo: cupon?.code,
-        cuponDescuento: descuento,
-      })
+      isWholesale
+        ? formatWholesaleWhatsAppMessage({
+            mode,
+            items,
+            subtotal,
+            negocio: negocio.trim(),
+            personaEncargada: personaEncargada.trim(),
+            celular: telefono.trim(),
+            entrega,
+            calle: calle.trim(),
+            altura: altura.trim(),
+            detalle: detalle.trim(),
+            fechaHorario: fechaHorario.trim(),
+            pago,
+          })
+        : formatWhatsAppMessage({
+            items,
+            subtotal,
+            deliveryCost,
+            total,
+            nombre: nombre.trim(),
+            telefono: telefono.trim(),
+            entrega,
+            calle: calle.trim(),
+            altura: altura.trim(),
+            detalle: detalle.trim(),
+            pago,
+            dia,
+            horario: horarioSeleccionado,
+            cuponCodigo: cupon?.code,
+            cuponDescuento: descuento,
+          })
     );
+
+    if (isWholesale) {
+      try {
+        localStorage.setItem(
+          "celisan_wholesale_contact",
+          JSON.stringify({ negocio: negocio.trim(), personaEncargada: personaEncargada.trim(), telefono: telefono.trim() })
+        );
+      } catch {
+        // ignorar si no se puede guardar (modo incógnito, etc.)
+      }
+    }
 
     // Descuenta el stock vendido. Si falla, no bloquea el envío del pedido
     // (se puede corregir el stock a mano desde el admin).
@@ -236,24 +301,52 @@ export default function Cart({ onClose }: CartProps) {
               <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
                 <div className="px-4 py-2.5 bg-gray-50 border-b border-gray-200 flex items-center gap-2">
                   <span className="text-base">👤</span>
-                  <span className="font-semibold text-sm text-gray-700">Datos del Cliente</span>
+                  <span className="font-semibold text-sm text-gray-700">
+                    {isWholesale ? "Datos del Negocio" : "Datos del Cliente"}
+                  </span>
                 </div>
-                <div className="p-3 space-y-2">
-                  <input
-                    type="text"
-                    placeholder="Nombre y apellido"
-                    value={nombre}
-                    onChange={(e) => setNombre(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-celisan-red/30 focus:border-celisan-red placeholder-gray-400"
-                  />
-                  <input
-                    type="tel"
-                    placeholder="Teléfono / WhatsApp"
-                    value={telefono}
-                    onChange={(e) => setTelefono(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-celisan-red/30 focus:border-celisan-red placeholder-gray-400"
-                  />
-                </div>
+                {isWholesale ? (
+                  <div className="p-3 space-y-2">
+                    <input
+                      type="text"
+                      placeholder="Nombre del negocio"
+                      value={negocio}
+                      onChange={(e) => setNegocio(e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-celisan-red/30 focus:border-celisan-red placeholder-gray-400"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Persona encargada"
+                      value={personaEncargada}
+                      onChange={(e) => setPersonaEncargada(e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-celisan-red/30 focus:border-celisan-red placeholder-gray-400"
+                    />
+                    <input
+                      type="tel"
+                      placeholder="Celular de contacto"
+                      value={telefono}
+                      onChange={(e) => setTelefono(e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-celisan-red/30 focus:border-celisan-red placeholder-gray-400"
+                    />
+                  </div>
+                ) : (
+                  <div className="p-3 space-y-2">
+                    <input
+                      type="text"
+                      placeholder="Nombre y apellido"
+                      value={nombre}
+                      onChange={(e) => setNombre(e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-celisan-red/30 focus:border-celisan-red placeholder-gray-400"
+                    />
+                    <input
+                      type="tel"
+                      placeholder="Teléfono / WhatsApp"
+                      value={telefono}
+                      onChange={(e) => setTelefono(e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-celisan-red/30 focus:border-celisan-red placeholder-gray-400"
+                    />
+                  </div>
+                )}
               </div>
 
               {/* Entrega */}
@@ -270,7 +363,7 @@ export default function Cart({ onClose }: CartProps) {
                       onClick={() => cambiarEntrega("retiro")}
                       className={`flex-1 py-2 text-sm font-semibold transition-colors ${entrega === "retiro" ? "bg-celisan-red text-white" : "bg-white text-gray-500 hover:bg-gray-50"}`}
                     >
-                      Retiro en local
+                      {isWholesale ? "Retiro en puerta" : "Retiro en local"}
                     </button>
                     <button
                       type="button"
@@ -281,29 +374,46 @@ export default function Cart({ onClose }: CartProps) {
                     </button>
                   </div>
 
-                  {/* Selector de día (retiro y delivery) */}
-                  <div>
-                    <label className="text-xs font-medium text-gray-500 px-1">
-                      {entrega === "retiro" ? "Día de retiro" : "Día de entrega"}
-                    </label>
-                    <select
-                      value={dia}
-                      onChange={(e) => setDia(e.target.value)}
-                      className="w-full mt-1 px-3 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-celisan-red/30 focus:border-celisan-red bg-white"
-                    >
-                      <option value="">Elegí un día...</option>
-                      {opcionesDia.map((o) => (
-                        <option key={o.dia} value={o.dia}>
-                          {o.dia} — {o.horario}
-                        </option>
-                      ))}
-                    </select>
-                    <p className="text-xs text-gray-400 px-1 mt-1">
-                      Fuera de estos días/horarios, consultanos por WhatsApp.
-                    </p>
-                  </div>
+                  {isWholesale ? (
+                    <div>
+                      <label className="text-xs font-medium text-gray-500 px-1">
+                        Fecha y horario deseado
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Ej: Jueves por la tarde"
+                        value={fechaHorario}
+                        onChange={(e) => setFechaHorario(e.target.value)}
+                        className="w-full mt-1 px-3 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-celisan-red/30 focus:border-celisan-red placeholder-gray-400"
+                      />
+                      <p className="text-xs text-gray-400 px-1 mt-1">
+                        Horario a confirmar con vos.
+                      </p>
+                    </div>
+                  ) : (
+                    <div>
+                      <label className="text-xs font-medium text-gray-500 px-1">
+                        {entrega === "retiro" ? "Día de retiro" : "Día de entrega"}
+                      </label>
+                      <select
+                        value={dia}
+                        onChange={(e) => setDia(e.target.value)}
+                        className="w-full mt-1 px-3 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-celisan-red/30 focus:border-celisan-red bg-white"
+                      >
+                        <option value="">Elegí un día...</option>
+                        {opcionesDia.map((o) => (
+                          <option key={o.dia} value={o.dia}>
+                            {o.dia} — {o.horario}
+                          </option>
+                        ))}
+                      </select>
+                      <p className="text-xs text-gray-400 px-1 mt-1">
+                        Fuera de estos días/horarios, consultanos por WhatsApp.
+                      </p>
+                    </div>
+                  )}
 
-                  {entrega === "retiro" && (
+                  {!isWholesale && entrega === "retiro" && (
                     <p className="text-xs text-gray-500 px-1">
                       📍 Retirás en <strong>{RETIRO_DIRECCION}</strong>
                     </p>
@@ -338,12 +448,14 @@ export default function Cart({ onClose }: CartProps) {
                         📍 Delivery solo en <strong>San Francisco (Córdoba)</strong>
                       </p>
 
-                      {/* Info costo de envío */}
-                      <div className={`rounded-lg px-3 py-2 text-xs font-medium ${deliveryCost === 0 ? "bg-celisan-red/10 text-celisan-red border border-celisan-red/20" : "bg-amber-50 text-amber-700 border border-amber-200"}`}>
-                        {deliveryCost === 0
-                          ? `🎉 ¡Envío gratis por compra mayor a $${DELIVERY_GRATIS_DESDE.toLocaleString("es-AR")}!`
-                          : `🛵 Costo de envío: $${DELIVERY_COSTO.toLocaleString("es-AR")} — pedidos desde $${DELIVERY_GRATIS_DESDE.toLocaleString("es-AR")} son gratis`}
-                      </div>
+                      {/* Info costo de envío (no aplica a mayorista/bares, se coordina aparte) */}
+                      {!isWholesale && (
+                        <div className={`rounded-lg px-3 py-2 text-xs font-medium ${deliveryCost === 0 ? "bg-celisan-red/10 text-celisan-red border border-celisan-red/20" : "bg-amber-50 text-amber-700 border border-amber-200"}`}>
+                          {deliveryCost === 0
+                            ? `🎉 ¡Envío gratis por compra mayor a $${DELIVERY_GRATIS_DESDE.toLocaleString("es-AR")}!`
+                            : `🛵 Costo de envío: $${DELIVERY_COSTO.toLocaleString("es-AR")} — pedidos desde $${DELIVERY_GRATIS_DESDE.toLocaleString("es-AR")} son gratis`}
+                        </div>
+                      )}
                     </>
                   )}
                 </div>
@@ -375,7 +487,8 @@ export default function Cart({ onClose }: CartProps) {
                 </div>
               </div>
 
-              {/* Cupón de descuento */}
+              {/* Cupón de descuento (no aplica a mayorista/bares) */}
+              {!isWholesale && (
               <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
                 <div className="px-4 py-2.5 bg-gray-50 border-b border-gray-200 flex items-center gap-2">
                   <span className="text-base">🎟️</span>
@@ -423,6 +536,7 @@ export default function Cart({ onClose }: CartProps) {
                   {cuponError && <p className="text-xs text-red-500 mt-1.5 px-1">{cuponError}</p>}
                 </div>
               </div>
+              )}
 
               {/* Errores de validación */}
               {errors.length > 0 && (
@@ -445,13 +559,13 @@ export default function Cart({ onClose }: CartProps) {
                 <span>Subtotal</span>
                 <span>${subtotal.toLocaleString("es-AR")}</span>
               </div>
-              {cupon && (
+              {!isWholesale && cupon && (
                 <div className="flex justify-between text-celisan-red font-medium">
                   <span>Cupón {cupon.code} (-{cupon.percent}%)</span>
                   <span>-${descuento.toLocaleString("es-AR")}</span>
                 </div>
               )}
-              {entrega === "delivery" && (
+              {!isWholesale && entrega === "delivery" && (
                 <div className="flex justify-between text-gray-500">
                   <span>Envío</span>
                   <span className={deliveryCost === 0 ? "text-celisan-red font-medium" : ""}>
@@ -461,7 +575,7 @@ export default function Cart({ onClose }: CartProps) {
               )}
               <div className="flex justify-between font-bold text-base text-gray-800 pt-1 border-t border-gray-100">
                 <span>Total</span>
-                <span className="text-celisan-red">${total.toLocaleString("es-AR")}</span>
+                <span className="text-celisan-red">${(isWholesale ? subtotal : total).toLocaleString("es-AR")}</span>
               </div>
             </div>
 

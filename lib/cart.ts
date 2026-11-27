@@ -165,3 +165,47 @@ export function formatWhatsAppMessage(params: FormatWhatsAppParams): string {
 }
 
 export const WHATSAPP_NUMBER = "5493564626508";
+
+export interface FormatWholesaleWhatsAppParams {
+  mode: "reventa" | "bares";
+  items: CartItem[];
+  subtotal: number;
+  negocio: string;
+  personaEncargada: string;
+  celular: string;
+  entrega: "retiro" | "delivery";
+  calle: string;
+  altura: string;
+  detalle: string;
+  fechaHorario: string;
+  pago: "efectivo" | "transferencia";
+}
+
+export function formatWholesaleWhatsAppMessage(params: FormatWholesaleWhatsAppParams): string {
+  const { mode, items, subtotal, negocio, personaEncargada, celular, entrega, calle, altura, detalle, fechaHorario, pago } = params;
+
+  const lines = items.map((i) => {
+    const sub = itemSubtotal(i);
+    const saborLabel = i.sabor ? ` (${i.sabor})` : "";
+    return `${i.quantity} x ${i.name}${saborLabel} — $${sub.toLocaleString("es-AR")}`;
+  });
+
+  const entregaLabel =
+    entrega === "retiro"
+      ? "Retiro en puerta"
+      : `Delivery a: ${calle} ${altura}${detalle ? ` (${detalle})` : ""}`;
+
+  const modeLabel = mode === "reventa" ? "Mayorista — Reventa" : "Bares y Comedores";
+  const pagoLabel = pago === "efectivo" ? "Efectivo 💵" : "Transferencia bancaria 🏦";
+
+  return (
+    `¡Hola Celisan! Quiero hacer un pedido (${modeLabel}):\n\n` +
+    `*Negocio:* ${negocio}\n` +
+    `*Persona encargada:* ${personaEncargada} — Tel: ${celular}\n\n` +
+    `*Productos:*\n${lines.join("\n")}\n\n` +
+    `*Total: $${subtotal.toLocaleString("es-AR")}*\n\n` +
+    `*Entrega:* ${entregaLabel}\n` +
+    `*Fecha y horario deseado:* ${fechaHorario} (a confirmar)\n` +
+    `*Pago:* ${pagoLabel}`
+  );
+}

@@ -12,6 +12,7 @@ export const CATALOG_CATEGORIES = [
   "Hamburguesas Veggie Plantario",
   "Pancakes By Giro",
   "Productos Cresfood",
+  "Cafetería",
 ] as const;
 
 export type CatalogCategoryFilter = (typeof CATALOG_CATEGORIES)[number];
@@ -41,4 +42,8 @@ export interface Product {
   imageX?: number;
   imageY?: number;
   imageZoom?: number;
+  /** Precio para clientas mayoristas (reventa). Si no está cargado, el producto no se muestra en /mayorista. */
+  priceReventa?: number;
+  /** Precio para bares y comedores. Si no está cargado, el producto no se muestra en /bares. */
+  priceBares?: number;
 }

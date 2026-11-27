@@ -18,24 +18,24 @@ export default function Footer() {
         >
           <h2 className="text-2xl font-bold text-olive mb-6">Nació en 2019. Volvimos con todo.</h2>
           <p className="text-lg text-gray-700 leading-relaxed mb-4">
-            En 2019 iniciamos un hermoso camino: acercar las mejores opciones sin gluten para la comunidad celíaca de San Francisco y la zona. 🌽❤️
+            En 2019 iniciamos un hermoso camino: acercar las mejores opciones sin gluten a la comunidad celíaca de San Francisco y la zona.
           </p>
           <p className="text-lg text-gray-700 leading-relaxed mb-4">
-            En 2026 volvimos, renovamos todo y seguimos mejorando día a día, escuchando lo que preferís y evolucionando junto a tus gustos a cada paso. 👣✨ Por eso, manteniendo esa esencia intacta, hoy te traemos una invitación totalmente renovada y original: ¡descubrir la magia de nuestros waffles artesanales, hechos por nosotros mismos! 👩‍🍳👨‍🍳🧇✨
+            En 2026 volvimos. Renovamos todo y seguimos mejorando día a día, escuchando lo que preferís y evolucionando junto a tus gustos. Por eso, manteniendo esa esencia intacta, hoy te traemos una invitación totalmente renovada: descubrir la <strong className="font-bold">magia de nuestros waffles artesanales, hechos por nosotros mismos</strong>. Y eso no es todo: nos encanta ser parte de tus festejos, por eso incorporamos opciones de desayunos y meriendas para regalar y viandas para cumpleaños infantiles, ideales para llenar de sabor tus eventos y fechas especiales. También sumamos postres hechos con waffles a pedido, como chajá, selva negra y más.
           </p>
           <p className="text-lg text-gray-700 leading-relaxed mb-4">
-            Para abrir el abanico de posibilidades y adaptarnos a tu rutina, sumamos a nuestra propuesta la venta de:
+            Para abrir el abanico de posibilidades y adaptarnos a tu rutina, sumamos a nuestra propuesta:
           </p>
-          <ul className="text-lg text-gray-700 text-left inline-block mb-4 space-y-1">
-            <li>🥡 Viandas congeladas prácticas y riquísimas.</li>
-            <li>🍞 Panificados tentadores.</li>
-            <li>🍝 Pastas congeladas listas para disfrutar.</li>
+          <ul className="text-lg text-gray-700 text-left inline-block mb-4 space-y-1 list-disc pl-5 marker:text-olive">
+            <li>Viandas congeladas prácticas y riquísimas.</li>
+            <li>Panificados tentadores.</li>
+            <li>Pastas congeladas listas para disfrutar.</li>
           </ul>
           <p className="text-lg text-gray-700 leading-relaxed mb-4">
-            ¡Y eso no es todo! Nos encanta ser parte de tus festejos, por eso incorporamos nuestros desayunos de waffles para regalar y viandas para cumpleaños infantiles, ideales para llenar de sabor tus eventos y fechas especiales. 🎁🎈🎂
+            <strong className="font-bold">También pensamos en tu negocio.</strong> Ofrecemos opciones de viandas congeladas para comedores, y porciones individuales dulces y saladas para cafeterías. Así podés sumar productos sin gluten a tu carta, con la calidad y la confianza de siempre.
           </p>
           <p className="text-lg text-gray-700 leading-relaxed">
-            Celisan es sabor, cuidado y autenticidad en cada bocado. Detrás de cada waffle hay una receta propia, pensada con mucho amor para convertir cualquier momento en una celebración, sin límites. Dulces o salados... ¡son el placer seguro que estabas esperando! 🍫🍓🧀
+            Celisan es sabor, cuidado y autenticidad en cada bocado.
           </p>
         </div>
 

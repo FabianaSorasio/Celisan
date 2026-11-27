@@ -9,21 +9,22 @@ import {
   parseCategoryFilter,
 } from "@/lib/category-utils";
 import { CATALOG_CATEGORIES } from "@/lib/products";
-import type { CatalogCategoryFilter, Product } from "@/lib/products";
-
-// Categorías ocultas temporalmente (siguen existiendo en los datos)
-const HIDDEN_CATEGORIES: string[] = ["Waffles con Cobertura", "Box Día de la Madre", "Pancakes By Giro"];
+import type { CatalogCategoryFilter, Product, ProductCategory } from "@/lib/products";
 
 interface CatalogProps {
   products: Product[];
+  /** Categorías que se muestran como filtro y cuyos productos entran en la grilla.
+   * Se resuelve en el server (según visibilidad configurada en el admin) y se pasa
+   * ya lista — Catalog no decide qué está oculto. */
+  visibleCategories: ProductCategory[];
 }
 
-export default function Catalog({ products }: CatalogProps) {
+export default function Catalog({ products, visibleCategories }: CatalogProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const visibleProducts = useMemo(
-    () => products.filter((p) => !HIDDEN_CATEGORIES.includes(p.category)),
-    [products]
+    () => products.filter((p) => visibleCategories.includes(p.category)),
+    [products, visibleCategories]
   );
 
   const selectedCategory = useMemo(
@@ -70,6 +71,7 @@ export default function Catalog({ products }: CatalogProps) {
       <CatalogSidebar
         selected={selectedCategory}
         onSelect={setSelectedCategory}
+        categories={visibleCategories}
       />
 
       <div className="mt-8 mb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
