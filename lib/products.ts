@@ -31,6 +31,8 @@ export interface Product {
   price: number;
   image: string;
   category: ProductCategory;
+  /** Categorías adicionales (además de la principal). El producto aparece en todas. */
+  extraCategories?: ProductCategory[];
   stock: number;
   stockDulces?: number;  // stock por separado para selector Dulces/Salados
   stockSalados?: number;

@@ -35,6 +35,7 @@ type EditForm = {
   id: string;
   name: string;
   category: ProductCategory;
+  extraCategories: ProductCategory[];
   description: string;
   price: number;
   priceReventa: number | null;
@@ -57,6 +58,7 @@ const DEFAULT_FORM: EditForm = {
   id: "",
   name: "",
   category: "Waffles Congelados",
+  extraCategories: [],
   description: "",
   price: 0,
   priceReventa: null,
@@ -80,6 +82,7 @@ function productToForm(p: Product): EditForm {
     id: p.id,
     name: p.name,
     category: p.category,
+    extraCategories: p.extraCategories ?? [],
     description: p.description,
     price: p.price,
     priceReventa: p.priceReventa ?? null,
@@ -530,7 +533,11 @@ export default function AdminPage() {
   // ── Filtrado ──────────────────────────────────────────────────────────────
 
   const displayed = products.filter((p) => {
-    if (filterCat !== "Todas" && p.category !== filterCat) return false;
+    if (
+      filterCat !== "Todas" &&
+      p.category !== filterCat &&
+      !(p.extraCategories ?? []).includes(filterCat)
+    ) return false;
     if (filterHidden === "visible" && p.available === false) return false;
     if (filterHidden === "hidden" && p.available !== false) return false;
     return true;
@@ -1353,11 +1360,53 @@ function EditModal({
               <label className="block text-xs font-semibold text-gray-600 mb-1.5">Categoría</label>
               <select
                 value={form.category}
-                onChange={(e) => set("category", e.target.value as ProductCategory)}
+                onChange={(e) => {
+                  const nextCategory = e.target.value as ProductCategory;
+                  onChange({
+                    ...form,
+                    category: nextCategory,
+                    extraCategories: form.extraCategories.filter((c) => c !== nextCategory),
+                  });
+                }}
                 className="w-full px-3 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-celisan-red/30 focus:border-celisan-red bg-white"
               >
                 {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-gray-600 mb-1.5">
+                Categorías adicionales <span className="font-normal text-gray-400">(el producto también aparece ahí)</span>
+              </label>
+              <div className="flex flex-wrap gap-2">
+                {CATEGORIES.filter((c) => c !== form.category).map((c) => {
+                  const checked = form.extraCategories.includes(c);
+                  return (
+                    <label
+                      key={c}
+                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer border ${
+                        checked
+                          ? "bg-celisan-red/10 border-celisan-red/40 text-celisan-red"
+                          : "bg-white border-gray-200 text-gray-600 hover:border-gray-300"
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() =>
+                          set(
+                            "extraCategories",
+                            checked
+                              ? form.extraCategories.filter((x) => x !== c)
+                              : [...form.extraCategories, c]
+                          )
+                        }
+                        className="w-3.5 h-3.5 accent-celisan-red"
+                      />
+                      {c}
+                    </label>
+                  );
+                })}
+              </div>
             </div>
             <div>
               <label className="block text-xs font-semibold text-gray-600 mb-1.5">Descripción</label>

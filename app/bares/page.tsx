@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import Image from "next/image";
 import Catalog from "@/components/Catalog";
 import Footer from "@/components/Footer";
 import WholesaleLogin from "@/components/WholesaleLogin";
@@ -38,6 +39,49 @@ export default async function BaresPage() {
             Catálogo con precios para bares y comedores. Lo que no veas acá todavía no tiene precio cargado — consultanos.
           </p>
         </div>
+
+        {/* Pautas de manipulación para evitar contaminación cruzada */}
+        <div className="mb-10 rounded-2xl border-2 border-celisan-red/20 bg-white p-5 sm:p-6">
+          <h2 className="text-lg sm:text-xl font-bold text-celisan-red mb-1">
+            Pautas de manipulación — evitá la contaminación cruzada
+          </h2>
+          <p className="text-sm text-gray-600 mb-4">
+            Son clave para la seguridad de tus clientes celíacos. Compartilas con tu equipo de cocina.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-5 items-start">
+            <div className="w-full sm:w-56 shrink-0 mx-auto sm:mx-0">
+              <Image
+                src="/images/bares-pautas-manipulacion.png"
+                alt="Pautas de buenas prácticas de manipulación sin gluten — cómo calentar y servir el menú sin gluten"
+                width={1080}
+                height={1920}
+                className="w-full h-auto rounded-xl border border-gray-200"
+              />
+              <a
+                href="/images/bares-pautas-manipulacion.png"
+                download="Celisan-pautas-manipulacion-sin-gluten.png"
+                className="mt-3 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-celisan-red text-white font-semibold text-sm hover:opacity-90 transition-opacity"
+              >
+                ⬇ Descargar pautas
+              </a>
+            </div>
+            <div className="text-sm text-gray-700 leading-relaxed space-y-2">
+              <p>
+                <strong className="font-bold">Recomendación importante:</strong> si es posible para tu negocio,
+                invertí en un artefacto exclusivo para calentar productos sin gluten (por ejemplo, una{" "}
+                <strong className="font-bold">freidora de aire</strong> de uso exclusivo). Usar un equipo separado del
+                que se usa para productos con gluten es la forma más segura de evitar la contaminación cruzada, mucho
+                más confiable que limpiar un mismo horno o tostadora entre usos.
+              </p>
+              <p>
+                Si no es posible tener un equipo aparte, seguí al pie de la letra los pasos de esta guía: freezer
+                separado, manos o utensilios exclusivos, y calentar siempre dentro del envase original sin abrir el
+                doble empaque.
+              </p>
+            </div>
+          </div>
+        </div>
+
         <Suspense fallback={<p className="text-center text-gray-500 py-16">Cargando catálogo…</p>}>
           <Catalog products={products} visibleCategories={visibleCategories} />
         </Suspense>

@@ -7,6 +7,7 @@ import ProductCard from "@/components/ProductCard";
 import {
   filterProductsByCategory,
   parseCategoryFilter,
+  productCategories,
 } from "@/lib/category-utils";
 import { CATALOG_CATEGORIES } from "@/lib/products";
 import type { CatalogCategoryFilter, Product, ProductCategory } from "@/lib/products";
@@ -23,7 +24,7 @@ export default function Catalog({ products, visibleCategories }: CatalogProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const visibleProducts = useMemo(
-    () => products.filter((p) => visibleCategories.includes(p.category)),
+    () => products.filter((p) => productCategories(p).some((c) => visibleCategories.includes(c))),
     [products, visibleCategories]
   );
 

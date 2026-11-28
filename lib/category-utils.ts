@@ -70,13 +70,18 @@ function sortByIdOrder(products: Product[], order: readonly string[]): Product[]
   });
 }
 
+/** Todas las categorías de un producto: la principal + las adicionales, si tiene. */
+export function productCategories(p: Product): ProductCategory[] {
+  return [p.category, ...(p.extraCategories ?? [])];
+}
+
 export function filterProductsByCategory(products: Product[], category: CatalogCategoryFilter): Product[] {
   // Filtra ocultos y sin stock primero
   const visible = products.filter((p) => p.available !== false);
 
   if (category === "Todas") return visible;
   const target = normalizeText(category);
-  const list = visible.filter((p) => normalizeText(p.category) === target);
+  const list = visible.filter((p) => productCategories(p).some((c) => normalizeText(c) === target));
 
   if (category === "Waffles con Cobertura") return sortByIdOrder(list, WAFFLES_COBERTURA_ORDER);
   if (category === "Waffles Congelados") return sortByIdOrder(list, WAFFLES_CONGELADOS_ORDER);
