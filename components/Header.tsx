@@ -30,6 +30,12 @@ export default function Header() {
   const { items } = useCart();
   const count = items.reduce((acc, i) => acc + i.quantity, 0);
 
+  // En /mayorista y /bares no tiene sentido volver a la home pública
+  const isWholesalePortal = pathname?.startsWith("/mayorista") || pathname?.startsWith("/bares");
+  const navLinks = isWholesalePortal
+    ? NAV_LINKS.filter((link) => link.label !== "Inicio" && link.label !== "Productos")
+    : NAV_LINKS;
+
   useEffect(() => {
     const updateHash = () => setHash(window.location.hash);
     updateHash();
@@ -75,7 +81,7 @@ export default function Header() {
               className="hidden lg:flex items-center justify-center gap-8 xl:gap-10 flex-1"
               aria-label="Principal"
             >
-              {NAV_LINKS.map((link) => {
+              {navLinks.map((link) => {
                 const active = isActive(pathname, hash, link.href);
                 const isProductos = link.label === "Productos";
                 return (
@@ -139,7 +145,7 @@ export default function Header() {
               className="lg:hidden border-t border-gray-100 py-4 flex flex-col gap-1"
               aria-label="Principal móvil"
             >
-              {NAV_LINKS.map((link) => {
+              {navLinks.map((link) => {
                 const active = isActive(pathname, hash, link.href);
                 return (
                   <Link

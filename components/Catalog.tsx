@@ -1,16 +1,12 @@
 "use client";
 
-import { useCallback, useMemo } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useMemo } from "react";
 import CatalogSidebar from "@/components/CatalogSidebar";
 import ProductCard from "@/components/ProductCard";
-import {
-  filterProductsByCategory,
-  parseCategoryFilter,
-  productCategories,
-} from "@/lib/category-utils";
+import { filterProductsByCategory, productCategories } from "@/lib/category-utils";
+import { useCategoryFilter } from "@/lib/useCategoryFilter";
 import { CATALOG_CATEGORIES } from "@/lib/products";
-import type { CatalogCategoryFilter, Product, ProductCategory } from "@/lib/products";
+import type { Product, ProductCategory } from "@/lib/products";
 
 interface CatalogProps {
   products: Product[];
@@ -18,41 +14,27 @@ interface CatalogProps {
    * Se resuelve en el server (según visibilidad configurada en el admin) y se pasa
    * ya lista — Catalog no decide qué está oculto. */
   visibleCategories: ProductCategory[];
+  /** true si el filtro de categorías ya se muestra aparte (arriba de la página)
+   * y no hace falta que Catalog lo repita acá. */
+  hideSidebar?: boolean;
 }
 
-export default function Catalog({ products, visibleCategories }: CatalogProps) {
-  const router = useRouter();
-  const searchParams = useSearchParams();
+export default function Catalog({ products, visibleCategories, hideSidebar = false }: CatalogProps) {
+  const { selected: selectedCategory, setSelected } = useCategoryFilter();
+  const setSelectedCategory = (category: typeof selectedCategory) => {
+    setSelected(category);
+    // Esperamos a que la grilla filtrada termine de re-renderizarse
+    // (cambia de alto) antes de scrollear, si no el scroll "smooth"
+    // apunta a una posición que después queda fuera de la página.
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        document.getElementById("productos")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+  };
   const visibleProducts = useMemo(
     () => products.filter((p) => productCategories(p).some((c) => visibleCategories.includes(c))),
     [products, visibleCategories]
-  );
-
-  const selectedCategory = useMemo(
-    () => parseCategoryFilter(searchParams.get("categoria")),
-    [searchParams]
-  );
-
-  const setSelectedCategory = useCallback(
-    (category: CatalogCategoryFilter) => {
-      const params = new URLSearchParams(searchParams.toString());
-      if (category === "Todas") {
-        params.delete("categoria");
-      } else {
-        params.set("categoria", category);
-      }
-      const query = params.toString();
-      router.replace(query ? `/?${query}` : "/", { scroll: false });
-      // Esperamos a que la grilla filtrada termine de re-renderizarse
-      // (cambia de alto) antes de scrollear, si no el scroll "smooth"
-      // apunta a una posición que después queda fuera de la página.
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          document.getElementById("productos")?.scrollIntoView({ behavior: "smooth", block: "start" });
-        });
-      });
-    },
-    [router, searchParams]
   );
 
   const filtered = useMemo(() => {
@@ -69,11 +51,13 @@ export default function Catalog({ products, visibleCategories }: CatalogProps) {
 
   return (
     <div>
-      <CatalogSidebar
-        selected={selectedCategory}
-        onSelect={setSelectedCategory}
-        categories={visibleCategories}
-      />
+      {!hideSidebar && (
+        <CatalogSidebar
+          selected={selectedCategory}
+          onSelect={setSelectedCategory}
+          categories={visibleCategories}
+        />
+      )}
 
       <div className="mt-8 mb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
         <h2 className="text-xl sm:text-2xl font-bold text-olive">
