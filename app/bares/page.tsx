@@ -1,8 +1,8 @@
 import { cookies } from "next/headers";
-import Image from "next/image";
 import Catalog from "@/components/Catalog";
 import CategoryTopNav from "@/components/CategoryTopNav";
 import Footer from "@/components/Footer";
+import PautasManipulacion from "@/components/PautasManipulacion";
 import WholesaleLogin from "@/components/WholesaleLogin";
 import { fetchProducts } from "@/lib/sheets";
 import { getCategoryVisibility, getVisibleCategories } from "@/lib/category-visibility";
@@ -52,21 +52,15 @@ export default async function BaresPage() {
           <p className="text-sm text-gray-600 mb-4">
             Son clave para la seguridad de tus clientes celíacos. Compartilas con tu equipo de cocina.
           </p>
-          <div className="flex flex-col sm:flex-row gap-5 items-start">
-            <div className="w-full sm:w-56 shrink-0 mx-auto sm:mx-0">
-              <Image
-                src="/images/bares-pautas-manipulacion.png"
-                alt="Pautas de buenas prácticas de manipulación sin gluten — cómo calentar y servir el menú sin gluten"
-                width={1080}
-                height={1920}
-                className="w-full h-auto rounded-xl border border-gray-200"
-              />
+          <div className="flex flex-col gap-5">
+            <div className="w-full max-w-2xl mx-auto">
+              <PautasManipulacion />
               <a
-                href="/images/bares-pautas-manipulacion.png"
-                download="Celisan-pautas-manipulacion-sin-gluten.png"
+                href="/pautas-manipulacion-sin-gluten-celisan.pdf"
+                download="Celisan-pautas-manipulacion-sin-gluten.pdf"
                 className="mt-3 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-celisan-red text-white font-semibold text-sm hover:opacity-90 transition-opacity"
               >
-                ⬇ Descargar pautas
+                ⬇ Descargar pautas (PDF)
               </a>
             </div>
             <div className="text-sm text-gray-700 leading-relaxed space-y-2">
