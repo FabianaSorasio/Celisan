@@ -53,15 +53,8 @@ export default async function BaresPage() {
             Son clave para la seguridad de tus clientes celíacos. Compartilas con tu equipo de cocina.
           </p>
           <div className="flex flex-col gap-5">
-            <div className="w-full max-w-2xl mx-auto">
+            <div className="w-full">
               <PautasManipulacion />
-              <a
-                href="/pautas-manipulacion-sin-gluten-celisan.pdf"
-                download="Celisan-pautas-manipulacion-sin-gluten.pdf"
-                className="mt-3 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-celisan-red text-white font-semibold text-sm hover:opacity-90 transition-opacity"
-              >
-                ⬇ Descargar pautas (PDF)
-              </a>
             </div>
             <div className="text-sm text-gray-700 leading-relaxed space-y-2">
               <p>

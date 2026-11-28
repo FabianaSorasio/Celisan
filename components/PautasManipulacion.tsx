@@ -11,7 +11,7 @@ const PASOS = [
 export default function PautasManipulacion() {
   return (
     <div className="rounded-2xl border border-celisan-red/15 bg-[#faf3e3] p-5 sm:p-8">
-      <div className="flex items-center gap-3 mb-6">
+      <div className="flex items-center gap-3 mb-10 sm:mb-12">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/logo-celisan.png" alt="Celisan" className="h-10 w-auto shrink-0" />
         <p className="text-celisan-red font-extrabold text-lg sm:text-xl leading-tight">
@@ -19,7 +19,7 @@ export default function PautasManipulacion() {
         </p>
       </div>
 
-      <div className="flex flex-col gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 pt-2">
         {PASOS.map((texto, i) => (
           <div
             key={i}
@@ -33,6 +33,15 @@ export default function PautasManipulacion() {
             </p>
           </div>
         ))}
+
+        <a
+          href="/pautas-manipulacion-sin-gluten-celisan.pdf"
+          download="Celisan-pautas-manipulacion-sin-gluten.pdf"
+          className="rounded-2xl border-2 border-celisan-red bg-celisan-red text-white px-5 py-7 sm:px-6 sm:py-8 flex flex-col items-center justify-center gap-2 text-center font-bold text-base sm:text-lg hover:opacity-90 transition-opacity"
+        >
+          <span className="text-2xl">⬇</span>
+          Descargar pautas (PDF)
+        </a>
       </div>
 
       <div className="mt-6 bg-celisan-red text-white text-center py-3 rounded-xl font-bold text-sm sm:text-base">
