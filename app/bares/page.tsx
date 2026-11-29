@@ -25,9 +25,10 @@ export default async function BaresPage() {
   }
 
   const allProducts = await fetchProducts();
-  const products = allProducts
-    .filter((p) => p.priceBares != null)
-    .map((p) => ({ ...p, price: p.priceBares as number }));
+  const products = allProducts.map((p) => ({
+    ...p,
+    price: p.priceBares ?? p.price,
+  }));
   const visibility = await getCategoryVisibility();
   const visibleCategories = getVisibleCategories(visibility, "bares");
 
@@ -40,7 +41,8 @@ export default async function BaresPage() {
         <div className="mb-8 rounded-2xl bg-celisan-red/10 border border-celisan-red/20 px-5 py-4">
           <h1 className="text-xl sm:text-2xl font-bold text-celisan-red">Precios Bares y Comedores</h1>
           <p className="text-sm text-gray-600 mt-1">
-            Catálogo con precios para bares y comedores. Lo que no veas acá todavía no tiene precio cargado — consultanos.
+            Catálogo con precios para bares y comedores. Los productos marcados con precio de consumidor final
+            todavía no tienen precio especial cargado — consultanos.
           </p>
         </div>
 

@@ -24,9 +24,10 @@ export default async function MayoristaPage() {
   }
 
   const allProducts = await fetchProducts();
-  const products = allProducts
-    .filter((p) => p.priceReventa != null)
-    .map((p) => ({ ...p, price: p.priceReventa as number }));
+  const products = allProducts.map((p) => ({
+    ...p,
+    price: p.priceReventa ?? p.price,
+  }));
   const visibility = await getCategoryVisibility();
   const visibleCategories = getVisibleCategories(visibility, "mayorista");
 
@@ -39,7 +40,8 @@ export default async function MayoristaPage() {
         <div className="mb-8 rounded-2xl bg-olive/10 border border-olive/20 px-5 py-4">
           <h1 className="text-xl sm:text-2xl font-bold text-olive">Precios Mayorista — Reventa</h1>
           <p className="text-sm text-gray-600 mt-1">
-            Catálogo con precios de reventa. Lo que no veas acá todavía no tiene precio mayorista cargado — consultanos.
+            Catálogo con precios de reventa. Los productos marcados con precio de consumidor final todavía no tienen
+            precio mayorista cargado — consultanos.
           </p>
         </div>
         <Suspense fallback={<p className="text-center text-gray-500 py-16">Cargando catálogo…</p>}>
