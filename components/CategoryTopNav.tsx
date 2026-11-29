@@ -13,7 +13,7 @@ interface CategoryTopNavProps {
 export default function CategoryTopNav({ categories }: CategoryTopNavProps) {
   const { selected, setSelected } = useCategoryFilter();
   return (
-    <div className="mb-6 pb-4 border-b border-gray-200">
+    <div className="sticky top-[4.25rem] z-40 -mx-4 sm:-mx-6 px-4 sm:px-6 mb-6 pb-4 pt-3 bg-cream border-b border-gray-200">
       <CatalogSidebar selected={selected} onSelect={setSelected} categories={categories} />
     </div>
   );
