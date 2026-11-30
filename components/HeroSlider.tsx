@@ -76,19 +76,7 @@ const SLIDES: Slide[] = [
     action: "desayunos",
     legal: "Delivery gratis. Válido sólo en la ciudad de San Francisco.",
   },
-  // 2 — Waffles salados congelados (foto de fondo)
-  {
-    id: 1,
-    image: "/images/banner/banner-waffle-salado-foto.webp",
-    imageAlt: "Waffle salado congelado sin gluten",
-    overlayClassName: "from-[#3d2314]/85 via-[#5c3a2a]/60 to-black/40",
-    kicker: "Waffles congelados salados:",
-    title: "La base perfecta y sin gluten para tus sándwiches más creativos.",
-    subtitle: "",
-    cta: "Ver Waffles",
-    action: "waffles",
-  },
-  // 3 — Soy Sin Gluten
+  // 2 — Soy Sin Gluten
   {
     id: 2,
     image: "/images/banner/banner-soysingluten.webp",
@@ -101,7 +89,7 @@ const SLIDES: Slide[] = [
     action: "viandas",
     logo: "/images/banner/logo-soysingluten.webp",
   },
-  // 4 — Postres individuales
+  // 3 — Postres individuales
   {
     id: 3,
     image: "/images/banner/banner-postres-v3.webp",
@@ -112,6 +100,22 @@ const SLIDES: Slide[] = [
       "Individuales de 10×10 cm, se pueden agrandar por unidad a medida. 100% sin gluten. Por encargo anticipado — consultanos.",
     cta: "Ver Postres",
     action: "postres",
+  },
+  // 4 — Bares, comedores y cafeterías (mayorista)
+  {
+    id: 6,
+    image: "/images/banner/banner-cafeterias.webp",
+    imageAlt: "Mesa de desayuno con café, jugo, medialunas, alfajores y tartaletas para cafeterías",
+    imageClassName: "object-right",
+    overlayClassName: "from-black/80 via-black/45 to-transparent",
+    kicker: "¿Tenés un bar o comedor?",
+    title: "Tu carta, también sin gluten",
+    subtitle: "Viandas congeladas y opciones de cafetería para tu negocio.",
+    cta: "Pedir acceso mayorista",
+    action: "catalog",
+    ctaHref:
+      "https://wa.me/5493564626508?text=Hola%20Celisan!%20Quería%20consultar%20por%20precios%20mayoristas%20para%20mi%20bar%2Fcomedor%2Fcafetería",
+    ctaColor: "bg-celisan-red",
   },
   // 5 — Retiro en el local
   {
