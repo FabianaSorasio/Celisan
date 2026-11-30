@@ -101,7 +101,7 @@ const SLIDES: Slide[] = [
     cta: "Ver Postres",
     action: "postres",
   },
-  // 4 — Bares, comedores y cafeterías (mayorista)
+  // 4 — Bares, comedores y cafeterías
   {
     id: 6,
     image: "/images/banner/banner-cafeterias.webp",
@@ -111,10 +111,10 @@ const SLIDES: Slide[] = [
     kicker: "¿Tenés un bar o comedor?",
     title: "Tu carta, también sin gluten",
     subtitle: "Viandas congeladas y opciones de cafetería para tu negocio.",
-    cta: "Pedir acceso mayorista",
+    cta: "Pedir acceso bares y comedores",
     action: "catalog",
     ctaHref:
-      "https://wa.me/5493564626508?text=Hola%20Celisan!%20Quería%20consultar%20por%20precios%20mayoristas%20para%20mi%20bar%2Fcomedor%2Fcafetería",
+      "https://wa.me/5493564626508?text=Hola%20Celisan!%20Quería%20consultar%20por%20precios%20para%20bares%20y%20comedores%20para%20mi%20bar%2Fcomedor%2Fcafetería",
     ctaColor: "bg-celisan-red",
   },
   // 5 — Retiro en el local
