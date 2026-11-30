@@ -31,6 +31,17 @@ yarn-error.log*
 # vercel
 .vercel
 
+# claude code (config local de permisos)
+.claude/settings.local.json
+
+# archivos de respaldo / temporales de trabajo
+*.backup
+*.diff
+scratch_*
+
+# documentos privados (precios/condiciones mayoristas) — nunca deben subirse ni quedar en /public
+/documentos-privados
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
